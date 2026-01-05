@@ -1,7 +1,7 @@
 from flask import Flask, request, redirect
 from datetime import datetime
 import requests
-
+import os
 
 app = Flask(__name__)
 
@@ -21,14 +21,16 @@ def send_ip(ip, date):
 
 @app.route("/")
 def index():
-    ip = request.environ.get("HTTP_X_FORWARDED_FOR", request.remote_addr)
+    ip = request.headers.get("x-forwarded-for", request.remote_addr)
     date = datetime.today().strftime("%Y-%m-%d %H:%M:%S")
-
+    
     send_ip(ip, date)
-
+    
     return redirect("https://i.pinimg.com/736x/42/53/b0/4253b0debb7b11f4c72671cd5b65be2b.jpg")
 
+@app.route("/api")
+def api_handler():
+    return index()
 
-
-if __name__ == "__main__":
-    app.run(host='0.0.0.0')
+def handler(request):
+    return app(request.environ, lambda status, headers: None)
